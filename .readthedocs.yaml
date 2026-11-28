@@ -9,7 +9,8 @@ build:
 
 sphinx:
   configuration: docs/conf.py
-  fail_on_warning: false
+  # A warning fails the build: a tutorial's broken link or unrenderable output would otherwise ship silently.
+  fail_on_warning: true
 
 python:
   install:

@@ -5,6 +5,8 @@ configuration follows interpretune's own ``docs/source/conf.py`` so the two read
 the tutorials to interpretune's API and usage pages.
 """
 
+import json
+import re
 from pathlib import Path
 
 _DOCS_DIR = Path(__file__).resolve().parent
@@ -46,6 +48,56 @@ _NOTEBOOK_SOURCES = (_DOCS_DIR / "notebook_artifacts", _REPO_ROOT / "tutorials" 
 _NOTEBOOK_STAGE_DIR = _DOCS_DIR / "notebooks"
 
 
+_RAW_ANCHOR_ID = re.compile(r"""<a\s+(?:[^>]*\s)?id=["']([^"']+)["']""")
+# Link text may itself be bracketed, as in the tutorials' `[[1]](#ref-1)` reference markers.
+_LOCAL_LINK = re.compile(r"\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]\(#([^)\s]+)\)")
+
+
+def _rewrite_raw_anchor_links(notebook) -> None:
+    """Write each in-page link to a raw-HTML anchor as raw HTML, in the staged copy only.
+
+    The tutorials number their references with ``<a id="ref-1"></a>`` targets and ``[1](#ref-1)`` links, which work in
+    Jupyter, on GitHub and in the rendered page. MyST cannot see an id written in raw HTML, so it reports every such link
+    as a missing cross-reference although the link works. Writing the link as ``<a href="#ref-1">`` renders the same
+    HTML without asking MyST to resolve it. Only links whose target id is defined in the same notebook are rewritten, so
+    a link to an anchor that does not exist still warns.
+    """
+    markdown_cells = [cell for cell in notebook["cells"] if cell["cell_type"] == "markdown"]
+    for cell in markdown_cells:
+        if not isinstance(cell["source"], str):
+            cell["source"] = "".join(cell["source"])
+    anchor_ids = {anchor for cell in markdown_cells for anchor in _RAW_ANCHOR_ID.findall(cell["source"])}
+    if not anchor_ids:
+        return
+
+    def _as_html(match: re.Match) -> str:
+        text, target = match.groups()
+        return f'<a href="#{target}">{text}</a>' if target in anchor_ids else match.group(0)
+
+    for cell in markdown_cells:
+        cell["source"] = _LOCAL_LINK.sub(_as_html, cell["source"])
+
+
+def _add_plotly_html(notebook) -> None:
+    """Replace each Plotly figure output with its HTML rendering, in the staged copy only.
+
+    An executed Plotly figure is saved as ``application/vnd.plotly.v1+json`` alone, which myst-nb cannot render: it
+    skips the output with a warning and the page shows no chart. The staged copy replaces it with an HTML rendering from
+    Plotly's own writer, loading plotly.js from its CDN, so the page shows the interactive chart. (myst-nb warns on the
+    JSON form even beside an HTML one, so the JSON form is dropped from the staged copy.)
+    """
+    import plotly.io as pio
+
+    for cell in notebook["cells"]:
+        for output in cell.get("outputs", ()):
+            data = output.get("data", {})
+            figure = data.pop("application/vnd.plotly.v1+json", None)
+            if figure is not None and "text/html" not in data:
+                data["text/html"] = pio.to_html(
+                    pio.from_json(json.dumps(figure)), include_plotlyjs="cdn", full_html=False
+                )
+
+
 def _stage_notebooks() -> None:
     """Copy the tutorials (and their sidecar assets) into the Sphinx source tree.
 
@@ -73,6 +125,8 @@ def _stage_notebooks() -> None:
             target_path.parent.mkdir(parents=True, exist_ok=True)
             if source_path.suffix == ".ipynb":
                 notebook, _ = render.strip_docs_excluded_cells(render.load_notebook(source_path))
+                _rewrite_raw_anchor_links(notebook)
+                _add_plotly_html(notebook)
                 render.save_notebook(notebook, target_path)
             else:
                 shutil.copy2(source_path, target_path)

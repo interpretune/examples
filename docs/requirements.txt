@@ -5,5 +5,7 @@ pydata-sphinx-theme>=0.16.1
 myst-nb>=1.2.0  # renders the tutorials; execution stays off (nb_execution_mode)
 linkify-it-py>=2.0
 sphinx-copybutton>=0.5
+# conf.py converts each executed Plotly figure to HTML at staging, with Plotly's own writer.
+plotly>=5.0
 # conf.py strips the docs-excluded cells with nbpress's renderer: the commit interpretune pins at interpretune.ref.
 nbpress @ git+https://github.com/speediedan/nbpress@b4a62204ac84578baaa1d7373d39f2d8a9090de5

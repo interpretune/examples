@@ -62,7 +62,7 @@ components:
     smoke: tests/  # helper modules only: their CPU tests, run from the snapshot
     first_party: true
   - repo: speediedan/neuron-finder
-    revision: 73b3d860b0ae11b8aa13c2264d6c912eceea8345
+    revision: 716fb5a0fff9c190619bab5fbd6e83aabf9fd9c8
     kinds: [helpers]
     interpretune: '>=0.1.dev0'
     owner: speediedan

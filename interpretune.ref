@@ -2,4 +2,4 @@
 # supported flow (the `examples` and `lightning` extras, the `git-deps` and `test` groups); the scheduled run also
 # tests against interpretune `main`, and the bump workflow opens a pull request that moves this pin. It becomes a
 # release version once interpretune publishes one that carries what the tutorials use.
-363f886247453cd2226deeee722b4d4b09e763f9
+176c70b41394cd1fdd6bd0c186b4783c85480e25

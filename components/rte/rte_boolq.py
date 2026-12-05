@@ -859,7 +859,7 @@ class RTEBoolqSparseMixin:
             self.check_template(batch["input_ids"], batch["attention_mask"])
         out = self(**batch)
         logits = out if isinstance(out, torch.Tensor) else out.logits
-        z = logits[:, -1].index_select(-1, self.entailment_indices(logits.device)).float()
+        z = logits[:, -1].index_select(-1, self.it_cfg.entailment_mapping_indices.to(logits.device)).float()
         return z, answer_positions(batch["attention_mask"])
 
     def sparse_features(self, z, last):

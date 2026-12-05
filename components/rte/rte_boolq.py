@@ -396,8 +396,9 @@ class RTEBoolqModuleMixin:
 
     # we override the default labels_to_ids method to demo using our module-specific attributes/logic
     def labels_to_ids(self, labels: torch.Tensor | list[int]) -> tuple[torch.Tensor, torch.Tensor]:
-        labels = torch.as_tensor(labels, device=self.it_cfg.entailment_mapping_indices.device)
-        return torch.take(self.it_cfg.entailment_mapping_indices, labels), labels
+        indices = self.entailment_indices()
+        labels = torch.as_tensor(labels, device=indices.device)
+        return torch.take(indices, labels), labels
 
     # We override the default standardize_logits method to demo using custom attributes etc.
     def standardize_logits(self, logits: torch.Tensor) -> torch.Tensor:
@@ -409,7 +410,7 @@ class RTEBoolqModuleMixin:
         if logits.ndim == 2:  # if answer logits have already been squeezed
             logits = logits.unsqueeze(1)
         if logits.shape[-1] != self.it_cfg.num_labels:
-            logits = torch.index_select(logits, -1, self.it_cfg.entailment_mapping_indices)
+            logits = torch.index_select(logits, -1, self.entailment_indices(logits.device))
             if not self.it_cfg.generative_step_cfg.enabled:
                 logits = logits[:, -1:, :]
         return logits
@@ -417,8 +418,22 @@ class RTEBoolqModuleMixin:
     def _init_entailment_mapping(self) -> None:
         ent_cfg, tokenizer = self.it_cfg, self.datamodule.tokenizer
         token_ids = tokenizer.convert_tokens_to_ids(ent_cfg.entailment_mapping)
-        device = self.device if isinstance(self.device, torch.device) else self.output_device
-        ent_cfg.entailment_mapping_indices = torch.tensor(token_ids).to(device)
+        ent_cfg.entailment_mapping_indices = torch.tensor(token_ids).to(self._module_device())
+
+    def _module_device(self) -> torch.device | None:
+        return self.device if isinstance(self.device, torch.device) else self.output_device
+
+    def entailment_indices(self, device: torch.device | str | None = None) -> torch.Tensor:
+        """The entailment token ids on ``device`` (by default the module's), moving the config's copy there.
+
+        Under Lightning, ``setup()`` resolves them before the strategy moves the module to its accelerator, and they live on the
+        config rather than as a buffer, so the move leaves them behind. Resolving the device at use keeps them with the module.
+        """
+        indices = self.it_cfg.entailment_mapping_indices
+        target = self._module_device() if device is None else torch.device(device)
+        if target is not None and indices.device != target:
+            indices = self.it_cfg.entailment_mapping_indices = indices.to(target)
+        return indices
 
 
 class RTEBoolqModule(RTEBoolqSteps, RTEBoolqModuleMixin, torch.nn.Module): ...
@@ -844,7 +859,7 @@ class RTEBoolqSparseMixin:
             self.check_template(batch["input_ids"], batch["attention_mask"])
         out = self(**batch)
         logits = out if isinstance(out, torch.Tensor) else out.logits
-        z = logits[:, -1].index_select(-1, self.it_cfg.entailment_mapping_indices).float()
+        z = logits[:, -1].index_select(-1, self.it_cfg.entailment_mapping_indices.to(logits.device)).float()
         return z, answer_positions(batch["attention_mask"])
 
     def sparse_features(self, z, last):
@@ -875,8 +890,8 @@ class RTEBoolqSparseMixin:
         return (mag.sum(-1) / mag.norm(dim=-1).clamp_min(1e-8)).mean()
 
     def sparse_step(self, batch, split):
-        labels = torch.as_tensor(batch["labels"], device=self.it_cfg.entailment_mapping_indices.device)
         z, last = self.sparse_forward(batch)
+        labels = torch.as_tensor(batch["labels"], device=z.device)
         task = F.cross_entropy(z / self.sparse_cfg["loss_temperature"], labels)
         a, s, s_err = self.sparse_features(z, last)
         raw = self.sparse_ratio(s)

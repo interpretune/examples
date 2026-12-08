@@ -5,7 +5,7 @@
 # (one vote per readout, for the highest-ranked option it names): on 79 basic-readout items 0.722 exact / 0.848 alias
 # against 0.468 / 0.608 for the read-position book; multihop (plain prompts, where the question end is the read
 # position) unchanged. K=10, no filter.
-schema_version: 12
+schema_version: 14
 name: inkling2-mini-looped-lens-qend-coda-remote-k10-n6
 description: Read sites of a six-site looped lens for Inkling 2 Mini, two of them read at the question's end (runs remotely).
 portability: family

@@ -1,7 +1,7 @@
 # A looped lens for Inkling 2 Mini as a venngram address book: the sets are its read sites, the `lens` section what it
 # does with them. Six plain readouts, no coda sites: the best majority configuration on the gated development set
 # without coda-lens sites (leave one family out 0.860; held out 0.875, 31 of 33), chosen at K=5 with the content filter.
-schema_version: 12
+schema_version: 14
 name: inkling2-mini-looped-lens-nocoda6
 description: Read sites of a six-site looped lens for Inkling 2 Mini (plain readouts only; runs remotely).
 portability: family

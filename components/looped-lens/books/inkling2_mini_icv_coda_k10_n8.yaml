@@ -3,7 +3,7 @@
 # family out 0.805; held out 31 of 33; blind gemma judge 0.959 on dev basic and multihop), K=10, no filter. Four coda
 # readouts (three mid-loop visits of pass 3 and one of pass 2) carry multihop bridges; the coda readout runs the
 # visit's whole-context state through the six coda layers, so this lens runs locally.
-schema_version: 12
+schema_version: 14
 name: inkling2-mini-looped-lens-icv-coda-k10-n8
 description: Read sites of an eight-site looped lens for Inkling 2 Mini (active block, MoE input, coda lens).
 portability: family

@@ -3,7 +3,7 @@
 # 0.805; held out 31 of 33), K=10, no filter. Its two coda readouts are pass-3 visits at layers 14 and 15, which the
 # runtime reads remotely as extra batch rows of one trace (layer 17's pass-3 output patched to the visit's active
 # block); the other four are plain readouts.
-schema_version: 12
+schema_version: 14
 name: inkling2-mini-looped-lens-icv-coda-remote-k10-n6
 description: Read sites of a six-site looped lens for Inkling 2 Mini (two coda readouts, four plain; runs remotely).
 portability: family

@@ -73,7 +73,7 @@
   "tutorials/dev/example_op_collections/local_op_collection/local_op_definitions.py": "e7a21b8151f745ed60fabf992f9742eae30a4a4b9c98d1ced6a5d47a0461d450",
   "tutorials/dev/example_op_collections/op_collection_demo_utils.py": "a7a739e9457dade95ee0e4480e3ac855db352127de816c04032dc26f658f65ec",
   "tutorials/dev/example_op_collections/op_collection_example.ipynb": "da7cd012b40e5450e9f4b4c5f570cb8ad5a6c953c1696b462f2071d8289e14c3",
-  "tutorials/dev/gradient_readouts/gradient_readouts.ipynb": "40675b4ff0f3ed3952ef4af2bcfe0c39a79f77ec7b9b20c8108d16eeb6d01eb3",
+  "tutorials/dev/gradient_readouts/gradient_readouts.ipynb": "5e7d3228bfe59cfaafa52f805cbb851c8dcb963d4cba9470147415caacdba0f8",
   "tutorials/dev/interp_engine_example/interp_engine_hub_adapter.ipynb": "153e3545be1c2aa2f68a1ad02105d5770ea49eb1585fc0dd60c2c95b06e8631e",
   "tutorials/dev/neuron_communities/neuron_communities_replication.ipynb": "9c9f290477097018ded417b8cb8bf7322ad185f53206bcb1b5088461524ebafd",
   "tutorials/dev/neuron_finder/neuron_finder.ipynb": "78c9ccb1b0cf182da6d70264d1f0363b079aeda707630f5ac6c63d590fb12e90",

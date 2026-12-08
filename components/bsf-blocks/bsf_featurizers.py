@@ -242,7 +242,7 @@ def decision_book(
                 entry["space"] = jlens_space
             sets[f"{space}_{answer}"] = entry
     return {
-        "schema_version": 1,
+        "schema_version": 14,
         "name": "gemma-3-1b-it-bsf-l17-decision",
         "description": "The blocks of the layer-17 featurizers that carry gemma-3-1b-it's Yes or No on RTE",
         "portability": "checkpoint",

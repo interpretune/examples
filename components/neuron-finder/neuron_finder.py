@@ -95,7 +95,7 @@ def settings_book(
     if architecture is not None:
         applies_to = {"architectures": [architecture], **applies_to}
     return {
-        "schema_version": 1,
+        "schema_version": 14,
         "name": name,
         "description": "Steering settings (layer:neuron:dose): " + ", ".join(str(s) for s in parsed),
         "portability": "checkpoint",

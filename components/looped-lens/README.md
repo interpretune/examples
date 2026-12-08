@@ -83,7 +83,7 @@ out.looped_lens_tokens  # per prompt, per site: K tokens
 
 On NDIF the states come back from one trace per prompt (coda readouts as extra rows of it) and are decoded locally with
 the checkpoint's final norm and unembedding (`looped_lens_head`). Locally, drop `looped_lens_remote` and
-`looped_lens_head`. Resolving a book needs venngram's execution map (main at c49e5f58 or later); a resolved site table
+`looped_lens_head`. Resolving a book needs venngram 0.1.0, which reads its schema (14); a resolved site table
 (`.json`) needs no venngram at all.
 
 Read through such a session, the first book scores what its runtime scores on the 33 held-out items: on NDIF majority

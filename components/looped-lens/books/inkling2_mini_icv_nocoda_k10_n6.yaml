@@ -2,7 +2,7 @@
 # cross-validation without coda sites (item-CV 0.928, multihop 0.90, leave one family out 0.854; held out 29 of 33;
 # blind gemma judge 0.939 on dev basic and multihop), K=10, no filter. Plain readouts only, so it runs remotely on NDIF;
 # the pass-3 active block at layer 15 is the mid-loop site that carries multihop bridges.
-schema_version: 12
+schema_version: 14
 name: inkling2-mini-looped-lens-icv-nocoda-k10-n6
 description: Read sites of a six-site looped lens for Inkling 2 Mini (plain readouts only; runs remotely).
 portability: family

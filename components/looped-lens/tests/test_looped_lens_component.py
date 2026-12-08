@@ -115,6 +115,17 @@ def test_books_are_lens_books(book):
         assert r.get("position", "read") in R.POSITIONS
 
 
+@pytest.mark.parametrize("book", sorted((COMPONENT / "books").glob("*.yaml")), ids=lambda p: p.stem)
+def test_the_installed_venngram_reads_every_book(book):
+    # venngram reads one address book schema, so a venngram upgrade can refuse a book whose YAML is still well-formed
+    from venngram.book import AddressBook
+
+    doc = yaml.safe_load(book.read_text(encoding="utf-8"))
+    loaded = AddressBook.from_file(str(book))
+    loaded.check_applies(architecture="Inkling2LoopForConditionalGeneration")
+    assert set(loaded.sets()) == set(doc["sets"])
+
+
 def test_lists_apply_the_filters_in_order():
     R = _runtime()
     vocab = ["\n", " Paris", "!", " paris", " France", " capital", " Lyon"]

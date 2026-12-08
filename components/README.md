@@ -20,8 +20,8 @@ defines what other components compose); the catalog check refuses an entry witho
 | `prompt-analysis/` | [`speediedan/prompt-analysis`](https://huggingface.co/speediedan/prompt-analysis) | `734afa3614851ca3027512089dfc519a30370d5e` |
 | `neuron-communities/` | [`speediedan/neuron-communities`](https://huggingface.co/speediedan/neuron-communities) | `9176d38f345fcb6805e257ed9fdee377cafc0fd1` |
 | `sasa-blocks/` | [`speediedan/sasa-blocks`](https://huggingface.co/speediedan/sasa-blocks) | `6f51af7ff5e59cb44c2e76f6f8efedb0641acdd6` |
-| `neuron-finder/` | [`speediedan/neuron-finder`](https://huggingface.co/speediedan/neuron-finder) | `716fb5a0fff9c190619bab5fbd6e83aabf9fd9c8` |
-| `bsf-blocks/` | [`speediedan/bsf-blocks`](https://huggingface.co/speediedan/bsf-blocks) | `0014a7be01cf33d1b2a3db8eb97d1875e9e93145` |
+| `neuron-finder/` | [`speediedan/neuron-finder`](https://huggingface.co/speediedan/neuron-finder) | `0a0b8fb3483763f8c3964b13c80b1ddd2167e15c` |
+| `bsf-blocks/` | [`speediedan/bsf-blocks`](https://huggingface.co/speediedan/bsf-blocks) | `e7dc3afea3a1fac042629b341c725b1e07c9c123` |
 | `op-collection-demo/` | [`speediedan/op-collection-demo`](https://huggingface.co/speediedan/op-collection-demo) | `005039b5fc37fa42f3deb800aa84dd7dadca531e` |
 | `knowing-using/` | [`speediedan/knowing-using`](https://huggingface.co/speediedan/knowing-using) | `dfa15ed754def79a190bc3771df3929d8f4a3448` |
 | `oracle-lens/` | [`speediedan/oracle-lens`](https://huggingface.co/speediedan/oracle-lens) | `5f510268db0871b266e95f8ba076f243654f37c1` |

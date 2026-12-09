@@ -43,3 +43,21 @@ distribution, `near` to the coda lens from the end of the same pass.
 Only lenses that read a translator need it; none of the remote-capable books does. A published copy would be one
 safetensors file per set (`translators_final.safetensors` with keys `W`, `b`, `c`) plus the training record, so it can
 be loaded without unpickling.
+
+## Run-on edits (`run_on_read`)
+
+The run-on trainers write their edits outside this component, and it ships none. A run-on edit file holds one trained
+low-rank edit per visit it was trained at, as safetensors (the trainers' layout):
+
+| key | shape | what it is |
+| --- | --- | --- |
+| `A.<v>` | $(d, r)$ | the down factor at visit $v$ |
+| `B.<v>` | $(r, d)$ | the up factor |
+| `b.<v>` | $(d,)$ | the bias (optional) |
+| `mean.<v>`, `scale.<v>` | $(d,)$ | normalization statistics (optional) |
+
+Visit $v$ counts the layer visits from 0 to 47 in the order they run: layers 0 to 5 are visits 0 to 5, a core layer
+$i$ (6 to 17) on pass $p$ is visit $i + 12 (p - 1)$, and a post-loop layer $i$ (18 to 23) is visit $i + 24$. With
+$d = 2304$ and the statistics $m$ and $s$, the edit is $x' = x + s \odot ((((x - m) \oslash s) A) B) + b$, venngram's
+`low_rank_affine`; without them, $x' = x + x A B + b$. A file with no edit at the requested visit is refused, naming
+the visits it holds.

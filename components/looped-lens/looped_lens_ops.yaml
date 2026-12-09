@@ -77,3 +77,86 @@ looped_lens_read:
       datasets_dtype: string
       non_tensor: true
       sequence_type: false
+
+run_on_read:
+  description: >-
+    Edit the state leaving one visit at each prompt's read position with a trained low-rank edit, run the frozen model
+    on, and read the top tokens there, beside the unedited model's
+  implementation: looped_lens_ops.run_on_read_impl
+  aliases: [run_on]
+  input_schema:
+    run_on_site:
+      # A venngram execution address naming one visit (point:state.active & layers:15 & passes:3), or @<set> of
+      # run_on_book.
+      datasets_dtype: string
+      required: false
+      non_tensor: true
+      sequence_type: false
+    run_on_book:
+      datasets_dtype: string
+      required: false
+      non_tensor: true
+      sequence_type: false
+    run_on_map:
+      # The model's venngram component map, registered when none is (Inkling 2 Mini's is venngram's
+      # registry/candidates/inkling2_mini.yaml).
+      datasets_dtype: string
+      required: false
+      non_tensor: true
+      sequence_type: false
+    run_on_edit:
+      # A trainer's edit file (safetensors: A.<visit>, B.<visit>, b.<visit>, optionally mean.<visit> and
+      # scale.<visit>); unset is the zero edit.
+      datasets_dtype: string
+      required: false
+      non_tensor: true
+      sequence_type: false
+    run_on_form:
+      # mid_loop (the default) or skip_to_post_loop.
+      datasets_dtype: string
+      required: false
+      non_tensor: true
+      sequence_type: false
+    run_on_positions:
+      # Read position per prompt, negative from the last real token; unset reads the last token.
+      datasets_dtype: int64
+      required: false
+      array_shape: [null]
+      sequence_type: false
+    run_on_k:
+      datasets_dtype: int64
+      required: false
+      non_tensor: true
+      sequence_type: false
+  output_schema:
+    run_on_top_ids:
+      # Per prompt, the top k token ids at the read position with the edit.
+      datasets_dtype: int64
+      array_shape: [null, null]
+      sequence_type: false
+    run_on_top_logits:
+      datasets_dtype: float32
+      array_shape: [null, null]
+      sequence_type: false
+    run_on_clean_top_ids:
+      # The same without the edit: the model's own distribution at the read position.
+      datasets_dtype: int64
+      array_shape: [null, null]
+      sequence_type: false
+    run_on_clean_top_logits:
+      datasets_dtype: float32
+      array_shape: [null, null]
+      sequence_type: false
+    run_on_positions:
+      # The absolute read position per prompt.
+      datasets_dtype: int64
+      array_shape: [null]
+      sequence_type: false
+    run_on_visit:
+      # The edited visit, counted from 0 in the order the layers run.
+      datasets_dtype: int64
+      sequence_type: false
+    run_on_form:
+      datasets_dtype: string
+      non_tensor: true
+      sequence_type: false

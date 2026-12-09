@@ -11,7 +11,7 @@ visit, the output format of NDIF's Looped Lens Challenge.
 | --- | --- |
 | `books/*.yaml` | the lenses, as [venngram](https://github.com/speediedan/venngram) address books: `sets` address the read sites on venngram's Inkling 2 Mini map, and a `lens` section lists the readout at each site, $K$ and the list filters. A book is a plain document: anyone can resolve it against the map without this code |
 | `looped_lens_runtime.py` | the runtime: book to site table (venngram), local reads by forward hooks (torch and transformers), remote reads on NDIF (the nnsight client) |
-| `looped_lens_ops.py`, `looped_lens_ops.yaml` | the `looped_lens_read` op (alias `looped_lens`) |
+| `looped_lens_ops.py`, `looped_lens_ops.yaml` | the `looped_lens_read` op (alias `looped_lens`) and the `run_on_read` op (alias `run_on`) |
 | `ARTIFACTS.md` | the checkpoint head and the trained translators: what they are and where they come from |
 | `model_specs.yaml` | interpretune session specs for Inkling 2 Mini, on NDIF and locally |
 
@@ -89,6 +89,41 @@ the checkpoint's final norm and unembedding (`looped_lens_head`). Locally, drop 
 Read through such a session, the first book scores what its runtime scores on the 33 held-out items: on NDIF majority
 0.852 (30 of 33), locally 0.875 (31 of 33; the third NDIF miss is a near-tie). Local and NDIF reads agree at top-1 on
 193 of 198 site readouts.
+
+## Run-on readouts
+
+The strongest readouts measured on Inkling 2 Mini are run-on readouts: at one token position, a trained edit
+$x' = x + x A B + b$ is applied to the state leaving one visit, the frozen model's later layers run, and the readout is
+the model's own next-token distribution at that position. The trainers live outside this component; `run_on_read`
+(alias `run_on`) applies a stored edit and reads the result, beside the unedited model's distribution:
+
+```python
+out = it.run_on_read(
+    module, AnalysisBatch(), batch, 0,
+    run_on_site="point:state.active & layers:15 & passes:3",
+    run_on_map="<venngram checkout>/registry/candidates/inkling2_mini.yaml",
+    run_on_edit="<edits>.safetensors",  # see ARTIFACTS.md; unset is the zero edit
+)
+out.run_on_top_ids, out.run_on_top_logits              # per prompt, the top k at the read position, edited
+out.run_on_clean_top_ids, out.run_on_clean_top_logits  # the same, unedited
+```
+
+- **Where:** `run_on_site` is a venngram execution address naming one visit (a weight layer, and in the loop a pass),
+  or `@<set>` of an address book given as `run_on_book`. `run_on_map` registers the model's component map when none is
+  registered. `run_on_positions` gives the read position per prompt, counted back from the last token (default `-1`).
+- **Forms:** `mid_loop` (the default) edits the visit's output in place: the rest of the loop pass runs with its
+  messages, then the post-loop layers. `skip_to_post_loop` writes the edited state into the state entering the
+  post-loop layers (layer 17's pass-3 output), as the trainers' `skip` form does. An edit at a post-loop visit is
+  applied in place in either form. With no edit, `mid_loop` reads the model's own distribution and
+  `skip_to_post_loop` reads the coda lens from the visit.
+- **How:** the edit is interpretune's `low_rank_affine` op, attached for one forward per prompt with interpretune's
+  pass-bound intervention seam at the read position, and computed in float32 on the model's state, as the trainers
+  compute it. The implementation imports no backend.
+- **Limits:** local only. An NDIF module (no local weights) is refused: the edit runs inside the model's forward, and
+  the remote form waits on a cross-site value source in venngram.
+
+On a tiny randomly initialized Inkling 2 model, both forms reproduce a reference written the way the trainers apply
+their edits (hooks counting visits on every decoder layer) exactly, at every kind of visit, in float32 and in bf16.
 
 ## Stored and shared
 

@@ -57,7 +57,7 @@ Pulling downloads. Loading never does: everything after a pull reads the local c
 ```python
 import interpretune as it
 
-manifest, commit = it.hub.pull("speediedan/rte", revision="fba0afcff43e09a1882aadd767720195880d0755")
+manifest, commit = it.hub.pull("speediedan/rte", revision="f68d48b92bffab98342a03d40e5457cb23746b0c")
 print(commit)
 print(sorted(manifest["module"]["configs"]))   # the session configurations, e.g. rte_demo.gpt2.core
 print(sorted(manifest["datamodules"]))         # standalone datamodule configurations

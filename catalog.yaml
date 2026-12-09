@@ -13,7 +13,7 @@
 #   first_party:   true when its source lives under components/
 components:
   - repo: speediedan/rte
-    revision: fba0afcff43e09a1882aadd767720195880d0755
+    revision: f68d48b92bffab98342a03d40e5457cb23746b0c
     kinds: [module, datamodule]
     interpretune: '>=0.1.dev0'
     owner: speediedan

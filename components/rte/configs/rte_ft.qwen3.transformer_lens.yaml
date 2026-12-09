@@ -1,0 +1,85 @@
+# Derived key: rte_ft.qwen3.transformer_lens
+# `rte_ft.qwen3.core` on a TransformerLens composition. The bridge holds Qwen3's own weights (no folding or centering), so
+# an address schedule tunes the same tensors here as on the core/HF and nnsight compositions, and its tunable view thaws
+# only what the schedule names (`implicit_norm_thaw: false`), as theirs do.
+task_variant: rte_ft
+model: qwen3
+composition: [transformer_lens]
+extensions: []
+descriptor: null
+reg_info:
+  model_src_key: qwen3
+  model_cfg_key: rte_ft
+  adapter_combinations:
+    - [core, transformer_lens]
+  description: Staged fine-tuning of Qwen3-0.6B on a TransformerLens composition, scheduled by venngram address
+shared_config:
+  task_name: rte
+  os_env_model_auth_key: HF_GATED_PUBLIC_REPO_AUTH_KEY
+  model_name_or_path: Qwen/Qwen3-0.6B
+  tokenizer_kwargs:
+    model_input_names: ['input', 'attention_mask']
+    padding_side: left
+registered_cfg:
+  datamodule_cfg:
+    prompt_cfg:
+      class_path: rte_boolq.RTEBoolqChatTemplatePromptConfig
+      init_args:
+        chat_template_kwargs:
+          enable_thinking: false
+    signature_columns: ['input', 'attention_mask', 'labels']
+    text_fields: ["premise", "hypothesis"]
+    enable_datasets_cache: True
+    train_batch_size: 8
+    eval_batch_size: 8
+    # tokenize (and pad) in chunks of one batch: unshuffled batches are then padded to their own longest prompt, not
+    # to the longest of 1,000
+    prepare_data_map_cfg:
+      batched: true
+      batch_size: 8
+  module_cfg:
+    class_path: interpretune.config.module.ITConfig
+    init_args:
+      auto_comp_cfg:
+        class_path: interpretune.config.shared.AutoCompConfig
+        init_args:
+          module_cfg_name: RTEBoolqConfig
+          module_cfg_mixin:
+            class_path: rte_boolq.RTEBoolqEntailmentMapping
+            import_only: true
+          target_adapters: transformer_lens
+      generative_step_cfg:
+        class_path: rte_boolq.RTEBoolqGenerativeClassificationConfig
+        init_args:
+          enabled: true
+          lm_generation_cfg:
+            class_path: interpretune.adapters.transformer_lens.config.TLensGenerationConfig
+            init_args:
+              max_new_tokens: 1
+              output_logits: true
+              return_dict_in_generate: true
+      hf_from_pretrained_cfg:
+        class_path: interpretune.config.mixins.HFFromPretrainedConfig
+        init_args:
+          pretrained_kwargs:
+            device_map: cuda
+            dtype: float32
+            attn_implementation: eager
+          model_head: transformers.Qwen3ForCausalLM
+      tl_cfg:
+        class_path: interpretune.adapters.transformer_lens.config.ITLensFromPretrainedNoProcessingConfig
+        init_args:
+          device: cuda
+      tunable_view:
+        class_path: interpretune.adapters.transformer_lens.tunable_view.TransformerBridgeView
+        init_args:
+          implicit_norm_thaw: false
+      optimizer_init:
+        class_path: torch.optim.AdamW
+        init_args:
+          weight_decay: 0.0
+          lr: 1.0e-05
+  datamodule_cls:
+    class_path: rte_boolq.RTEBoolqDataModule
+  module_cls:
+    class_path: rte_boolq.RTEBoolqModule

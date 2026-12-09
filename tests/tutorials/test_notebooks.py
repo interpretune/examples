@@ -950,6 +950,50 @@ def test_role_kinds_tuning_notebook(tmp_path: Path):
 
 # Trains on the train split, whose arrow read fails on Windows runners (as for the role kinds notebook above).
 @RunIf(skip_windows=True)
+def test_one_schedule_tuning_notebook(tmp_path: Path):
+    """One address schedule on the core/HF, TransformerLens and nnsight compositions of Qwen3-0.6B (interpretune#812).
+
+    CPU-sized, against the local-publish rte snapshot. The notebook asserts that each stage thaws and changes the same
+    tensors of the model on all three, and that their losses agree; this checks it ran clean and reached the parity table.
+    """
+    from interpretune.hub.components import local_publish
+
+    from tests.support.rte_component import rte_entrypoint_src
+
+    rev = local_publish(RTE_COMPONENT_DIR, "speediedan/rte", entrypoint_src=rte_entrypoint_src())
+    output_dir = tmp_path / "notebook_outputs"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    output_notebook = execute_notebook_with_params(
+        notebook_path=NOTEBOOKS_DIR / "tuning" / "one_schedule_tuning.ipynb",
+        parameters={"LIMIT_TRAIN_BATCHES": 1, "LIMIT_VAL_BATCHES": 1, "BATCH_SIZE": 2, "REVISION": rev},
+        output_dir=output_dir,
+    )
+
+    import nbformat
+
+    with open(output_notebook) as f:
+        nb = nbformat.read(f, as_version=4)
+    errors = [
+        output.get("ename", "") + ": " + output.get("evalue", "")
+        for cell in nb.cells
+        if cell.cell_type == "code"
+        for output in cell.get("outputs", [])
+        if output.output_type == "error"
+    ]
+    assert not errors, f"error outputs in executed notebook: {errors}"
+    html = "".join(
+        "".join(o.get("data", {}).get("text/html", ""))
+        for cell in nb.cells
+        if cell.cell_type == "code"
+        for o in cell.get("outputs", [])
+    )
+    assert "Parity with the core composition" in html and "One tensor, three names" in html
+
+    _cleanup_notebook_artifacts()
+
+
+# Trains on the train split, whose arrow read fails on Windows runners (as for the role kinds notebook above).
+@RunIf(skip_windows=True)
 @pytest.mark.hf_live
 @pytest.mark.skipif(
     not (os.environ.get("IT_HF_TOKEN") or os.environ.get("HF_TOKEN")),
@@ -1296,6 +1340,7 @@ def test_notebook_discovery():
         "shared_analysis/shared_analysis_roundtrip.ipynb",
         "tuning/circuit_tracer_tuning.ipynb",
         "tuning/interp_engine_tuning.ipynb",
+        "tuning/one_schedule_tuning.ipynb",
         "tuning/role_kinds_tuning.ipynb",
         "tuning/sae_lora_tuning.ipynb",
     }

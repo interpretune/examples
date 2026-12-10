@@ -38,7 +38,7 @@ extras and the `git-deps` group.
 | Tuning through a Hub-delivered adapter | `.[examples,tune]` + `git-deps` | not required | none (`gpt2`), plus read access to the `speediedan/it-interp-engine-adapter` and `speediedan/rte` components |
 | Tuning a circuit-tracer composition | `.[examples,tune]` + `git-deps` | not required | **gated**: `google/gemma-3-270m-it` (its transcoders are public), plus read access to the `speediedan/rte` component |
 | Gradient readouts | `+ git-deps` | not required | none (`gpt2` and a `gpt2-small-res-jb` SAE) |
-| Looped-lens latent dynamics | `.[examples]` | not required | none: it draws the public report dataset `speediedan/looped-lens-latent-dynamics-reports` at a pinned commit (no model is loaded) |
+| Looped-lens latent dynamics | `.[examples]` | not required | none: it draws the public report dataset `interpretune/looped-lens-latent-dynamics-reports` at a pinned commit (no model is loaded) |
 | Op collections | `.[examples]` | not required | HF token — it publishes a collection to your namespace |
 | Hub op opt-in | `.[examples]` | not required | HF token |
 | SAELens tutorial | `.[examples]` | bf16 CUDA | none — `gpt2` |

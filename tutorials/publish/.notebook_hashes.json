@@ -75,6 +75,7 @@
   "tutorials/dev/example_op_collections/op_collection_example.ipynb": "da7cd012b40e5450e9f4b4c5f570cb8ad5a6c953c1696b462f2071d8289e14c3",
   "tutorials/dev/gradient_readouts/gradient_readouts.ipynb": "5e7d3228bfe59cfaafa52f805cbb851c8dcb963d4cba9470147415caacdba0f8",
   "tutorials/dev/interp_engine_example/interp_engine_hub_adapter.ipynb": "153e3545be1c2aa2f68a1ad02105d5770ea49eb1585fc0dd60c2c95b06e8631e",
+  "tutorials/dev/looped_lens/looped_lens_latent_dynamics.ipynb": "0655202807ec54bf1c581e03e23a0f4153262ea009cd4a36b75215c61b37f2d3",
   "tutorials/dev/neuron_communities/neuron_communities_replication.ipynb": "9c9f290477097018ded417b8cb8bf7322ad185f53206bcb1b5088461524ebafd",
   "tutorials/dev/neuron_finder/neuron_finder.ipynb": "5103ff5b76445237c260df78edc25ee3c872a8da283ad419224c4daa4c699601",
   "tutorials/dev/neuronpedia_example/circuit_tracer_w_neuronpedia_example.ipynb": "c058590e1d2b2ebb8d93e8ba6df558a2852fc42b142daa9e4f2a719676b358d2",

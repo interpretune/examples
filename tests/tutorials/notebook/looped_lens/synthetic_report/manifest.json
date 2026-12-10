@@ -1,0 +1,24 @@
+{
+ "format": "lld-report",
+ "schema_version": 1,
+ "kind": "report",
+ "top_level_keys": [
+  "meta",
+  "visits",
+  "n_items",
+  "n_gated",
+  "curves",
+  "refused_shared_targets",
+  "examples",
+  "loop",
+  "umap",
+  "compare",
+  "provenance"
+ ],
+ "converted_from": "synthetic, from the structure of report_r81.pt",
+ "converted_utc": "2026-12-10T06:10:24+00:00",
+ "files": {
+  "tree.json": "c85cf24125f49ad44d8e20fe07c38cf15cf63b2996189cf902745330b8a12b35",
+  "arrays.safetensors": "e0d5079545a2c4f25a4e58184e6b3f4ef1fe492d1c6112de491d0c46db865ce1"
+ }
+}

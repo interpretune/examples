@@ -1331,6 +1331,7 @@ def test_notebook_discovery():
         "gradient_readouts/gradient_readouts.ipynb",
         "interp_engine_example/interp_engine_hub_adapter.ipynb",
         "neuronpedia_example/circuit_tracer_w_neuronpedia_example.ipynb",
+        "looped_lens/looped_lens_latent_dynamics.ipynb",
         "neuron_communities/neuron_communities_replication.ipynb",
         "neuron_finder/neuron_finder.ipynb",
         "quickstart/cpu_quickstart.ipynb",
@@ -1352,3 +1353,32 @@ def test_notebook_discovery():
         f"published notebooks are not in the roster: {unrostered}. Add each to `roster` in "
         f"{Path(__file__).name} and decide which test executes it; a notebook outside the roster has no coverage."
     )
+
+
+# The looped-lens latent dynamics notebook draws a report built elsewhere and runs on CPU. Its test draws a synthetic report:
+# the real report's structure with random values and placeholder strings, in the lld-report format the notebook reads
+# (manifest.json, tree.json, arrays.safetensors; no pickle). Sections 8 to 10 draw their own reports, absent here, so they
+# say so and draw nothing.
+LOOPED_LENS_SYNTHETIC_REPORT = Path(__file__).parent / "notebook" / "looped_lens" / "synthetic_report"
+LOOPED_LENS_REPORT_VARS = ("LLD_REPORT_REPO", "LLD_REPORT_REVISION", "LLD_REPORT_VERSION", "LLD_REPORT_DIR", "LLD_REPORT",
+                           "LLD_MARGIN_REPORT", "LLD_MARGIN_ANSWER_REPORT", "LLD_REWARD", "LLD_SWAP_REPORT")
+
+
+def test_looped_lens_latent_dynamics_notebook(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """The latent dynamics notebook runs end to end on CPU over a synthetic report and draws its figures."""
+    import nbformat
+
+    for var in LOOPED_LENS_REPORT_VARS:
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setenv("LLD_REPORT", str(LOOPED_LENS_SYNTHETIC_REPORT))
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    notebook_path = NOTEBOOKS_DIR / "looped_lens" / "looped_lens_latent_dynamics.ipynb"
+    output = execute_notebook_with_params(notebook_path, {}, tmp_path, timeout=600)
+    nb = nbformat.read(output, as_version=4)
+    outputs = [o for cell in nb.cells for o in cell.get("outputs", [])]
+    assert not [o for o in outputs if o.get("output_type") == "error"]
+    html = "".join("".join(o.get("data", {}).get("text/html", "")) for o in outputs)
+    assert html.count('class="plotly-graph-div"') >= 15, "the synthetic report should draw sections 1 to 7's figures"
+    assert html.count("https://cdn.plot.ly/plotly-") == 1, "plotly.js loads once, from its CDN"
+    printed = "".join("".join(o.get("text", "")) for o in outputs)
+    assert "no margin report" in printed and "no swap report" in printed
